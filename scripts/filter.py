@@ -7,6 +7,7 @@ PROCESSED_FOLDER = PROJECT_FOLDER / "data" / "processed"
 
 YEARS = range(2015, 2027)
 STATE = "west bengal"
+STATE_NAME = STATE.replace(" ", "_")
 COMMODITY = "potato"
 CHUNK_SIZE = 1_000_000
 
@@ -47,8 +48,8 @@ def main():
     commodity_prices = state_prices[matches(state_prices["commodity"], COMMODITY)]
 
     PROCESSED_FOLDER.mkdir(parents=True, exist_ok=True)
-    state_prices.to_csv(PROCESSED_FOLDER / "west_bengal.csv", index=False)
-    commodity_prices.to_csv(PROCESSED_FOLDER / "potato_west_bengal.csv", index=False)
+    state_prices.to_csv(PROCESSED_FOLDER / "{STATE_NAME}.csv", index=False)
+    commodity_prices.to_csv(PROCESSED_FOLDER / "{COMMODITY}_{STATE_NAME}.csv", index=False)
 
     print_summary(commodity_prices)
 
