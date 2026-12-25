@@ -15,7 +15,7 @@ Only the specific commodity files are uploaded, rest can be created using the fi
 
 <hr>
 
-The data then passes through ```scripts\eda_markets.py``` for Explanatory Data Anylysis to find out what the data currently looks like and updating ```scripts\clean.py``` if required. Otherwise running them in order will be fine.\
+The data then passes through ```scripts\eda_markets.py``` for Exploratory Data Anylysis to find out what the data currently looks like and updating ```scripts\clean.py``` if required. Otherwise running them in order will be fine.\
 Only the rows corressponding to one market are returned\
 <br>
 Make sure to choose a market that has appropriate data, or in the real scenario the market coressponding to where we purchase from. This data is used to train our first LightGBM model that analyses cost. The ```scripts\clean.py``` file is used to check if the data is good to use. 
@@ -26,6 +26,8 @@ The data from the years is used up as such -
 
 2015 - 2023 : Training\
 2024 - 2025 : Testing\
-2026 : Extra check\
+2026 : Extra check
 
 <hr> 
+
+For any given data, run ```src\cost_model_baseline.py``` to see the no-model benchmarks. 
