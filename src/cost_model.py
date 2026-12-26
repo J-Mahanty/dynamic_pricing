@@ -37,6 +37,7 @@ PUBLISH_DELAY_DAYS = 1
 
 BLEND_SHARE = 0.5
 
+KG_PER_QUINTAL = 100
 
 MODEL_SETTINGS = {
     "objective": "regression_l1",  
@@ -136,16 +137,21 @@ def build_state_clues(log_price, state, horizon):
     return clues
 
 
-# Builds a table of today's price against the predicted 
-def build_table(daily, state, horizon):
+# Puts all the clues for one market into one table
+def build_clues(daily, state, horizon):
     log_price = daily_log_price(daily)
-    clues = pd.concat(
+    return pd.concat(
         [
             build_own_clues(log_price, horizon),
             build_state_clues(log_price, state, horizon),
         ],
         axis=1,
     )
+
+
+# Builds a table of today's price against the predicted 
+def build_table(daily, state, horizon):
+    clues = build_clues(daily, state, horizon)
     table = add_future_price(daily, horizon).merge(
         clues, left_on="arrival_date", right_index=True
     )
@@ -219,16 +225,77 @@ def check_horizon(own_daily, markets, state, horizon, periods):
     return results.astype({"forecasts": int})
 
 
+# Hides every price after the chosen date
+def keep_until(daily, date):
+    return daily[daily["arrival_date"] <= date]
+
+
+# Trains on every market up to the latest day
+def forecast_price(own_daily, markets, state, horizon):
+    today = own_daily.iloc[[-1]]
+
+    if horizon == 1:
+        return today["modal_price"].iloc[0]
+
+    tables = [build_table(daily, state, horizon) for daily in markets.values()]
+    train = pd.concat([table for table, _ in tables])
+    clue_names = tables[0][1]
+
+    model = train_model(train, clue_names)
+    clues = build_clues(own_daily, state, horizon)
+    latest = today.merge(clues, left_on="arrival_date", right_index=True)
+    return predict_price(model, latest, clue_names).iloc[0]
+
+
+# Prints the forecast for every horizon
+def print_forecast(own_daily, markets, date):
+    past = keep_until(own_daily, date)
+    if past.empty:
+        raise SystemExit(f"No prices on or before {date:%Y-%m-%d}")
+
+    today = past["arrival_date"].iloc[-1]
+    today_price = past["modal_price"].iloc[-1]
+    past_markets = {name: keep_until(daily, today) for name, daily in markets.items()}
+    past_markets = {name: daily for name, daily in past_markets.items() if len(daily)}
+    state = build_state_prices(past_markets)
+    real_prices = own_daily.set_index("arrival_date")["modal_price"]
+
+    rows = []
+    for horizon in HORIZONS:
+        target_date = today + pd.Timedelta(days=horizon)
+        price = forecast_price(past, past_markets, state, horizon)
+        rows.append(
+            {
+                "date": f"{target_date:%Y-%m-%d}",
+                "days_ahead": horizon,
+                "cost_per_kg": price / KG_PER_QUINTAL,
+                "change_percent": (price / today_price - 1) * 100,
+                "real_cost_per_kg": real_prices.get(target_date, np.nan) / KG_PER_QUINTAL,
+            }
+        )
+
+    print(f"Latest price: {today_price / KG_PER_QUINTAL:.2f} per kg on {today:%Y-%m-%d}")
+    print(pd.DataFrame(rows).round(2).to_string(index=False, na_rep="unknown"))
+
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--final-test", action="store_true")
-    is_final_test = parser.parse_args().final_test
-    periods = FINAL_PERIODS if is_final_test else CHECK_PERIODS
+    parser.add_argument("--forecast", action="store_true")
+    parser.add_argument("--date", type=pd.Timestamp)
+    options = parser.parse_args()
+    periods = FINAL_PERIODS if options.final_test else CHECK_PERIODS
 
     own_daily = pd.read_csv(CLEAN_FILE, parse_dates=["arrival_date"])
     markets = load_all_markets()
-    state = build_state_prices(markets)
 
+    if options.forecast:
+        date = options.date or own_daily["arrival_date"].max()
+        print_forecast(own_daily, markets, date)
+        return
+
+    state = build_state_prices(markets)
     for horizon in HORIZONS:
         print(f"\nAverage error in percent, {horizon} days ahead")
         results = check_horizon(own_daily, markets, state, horizon, periods)
