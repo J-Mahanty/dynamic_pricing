@@ -1,4 +1,5 @@
 import argparse  
+import json
 
 import numpy as np
 import pandas as pd
@@ -18,6 +19,14 @@ from cost_model import (
 from cost_model_baseline import CLEAN_FILE, COMMODITY
 
 RESULTS_FILE = CLEAN_FILE.parent / f"{COMMODITY}_simulated_sales.csv"
+
+PROJECT_FOLDER = CLEAN_FILE.parents[2]
+CONFIG = {
+    "market": "Kalipur",
+    "web_data_file": "web/data.js",
+}
+MARKET = CONFIG["market"]
+WEB_DATA_FILE = PROJECT_FOLDER / CONFIG["web_data_file"]
 
 # The markups Thompson sampling can choose from (0.10 means 10%))
 MARKUPS = [0.10, 0.20, 0.25, 0.30, 0.40, 0.50, 0.60]
@@ -229,6 +238,34 @@ def learn_from_sales(sales, horizon):
     return {markup: list(scores[used == round(markup * 100, 2)]) for markup in MARKUPS}
 
 
+def save_for_web(rows, latest_cost, latest_day, sales):
+    predictions = []
+    for row in rows:
+        past_forecast = sales[f"forecast_cost_{row['days_ahead']}d"]
+        past_error = (past_forecast / sales["real_cost"] - 1).abs().mean() * 100
+        predictions.append({**row, "typical_error_percent": past_error})
+
+    content = {
+        "commodity": COMMODITY,
+        "market": MARKET,
+        "latest_date": f"{latest_day:%Y-%m-%d}",
+        "latest_cost": latest_cost,
+        "predictions": predictions,
+        "history": [
+            {"date": f"{day.date:%Y-%m-%d}", "cost": day.real_cost, "price": day.price_per_kg_1d}
+            for day in sales.itertuples()
+        ],
+        "markups": MARKUPS,
+        "shopper_rule": {
+            "usual_kg": USUAL_KG,
+            "usual_markup": USUAL_MARKUP,
+            "price_sensitivity": PRICE_SENSITIVITY,
+        },
+    }
+    WEB_DATA_FILE.parent.mkdir(exist_ok=True)
+    WEB_DATA_FILE.write_text(f"window.PRICING = {json.dumps(content)};\n", encoding="utf-8")
+
+
 # Setting the next day's prices
 def set_next_prices():
     own_daily, markets, state = load_prices()
@@ -256,9 +293,13 @@ def set_next_prices():
             }
         )
 
-    print(f"Latest cost: {today_price.iloc[-1] / KG_PER_QUINTAL:.2f} per kg on {today:%Y-%m-%d}")
+    latest_cost = today_price.iloc[-1] / KG_PER_QUINTAL
+    save_for_web(rows, latest_cost, today, sales)
+
+    print(f"Latest cost: {latest_cost:.2f} per kg on {today:%Y-%m-%d}")
     print("Markups were learned from SIMULATED sales.\n")
     print(pd.DataFrame(rows).round(2).to_string(index=False))
+    print("\nOpen web/index.html to see this as a page")
 
 
 def main():
