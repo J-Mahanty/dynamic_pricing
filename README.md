@@ -34,9 +34,13 @@ For any given data, run ```src\cost_model_baseline.py``` to see the no-model ben
 
 LightGBM uses the steps - prepare a table, train, predict, check, for each forecast. The data is then used to train this model based on the functionality needed. The first model uses the above data to predict the cost price relating to a commodity. 
 
-Run the model with ```src\cost_model.py``` 
-
 <hr>
 
-If the first run of the cost model does not produce better results than the baseline. The model is then trained on other sellers to help increase the accurracy of the cost prediction.\
- 
+The model is trained and compared with the baseline for each case.\
+The model is then trained on other sellers to help increase the accurracy of the cost prediction.\
+It also takes into account the previous years to not learn patterns that do not exist.\
+<br>
+It predicts the price 1, 7 or 14 days ahead\
+For a normal run : ```python src/cost_model.py``` ( upto 2023)
+For a final test, run : ```python src/cost_model.py --final-test``` ( Checks using 2024 and 2025)
+
