@@ -44,3 +44,25 @@ It predicts the price 1, 7 or 14 days ahead\
 For a normal run : ```python src/cost_model.py``` ( upto 2023)
 For a final test, run : ```python src/cost_model.py --final-test``` ( Checks using 2024 and 2025)
 
+These are the outputs of the final test on the first commodity (potato in west bengal)
+
+```
+Average error in percent, 1 days ahead
+      forecasts  baseline  model
+2024        341      0.84   0.84
+2025        257      0.82   0.82
+all         598      0.83   0.83
+
+Average error in percent, 7 days ahead
+      forecasts  baseline  model
+2024        329      4.04   3.88
+2025        247      3.91   3.65
+all         576      3.99   3.78
+
+Average error in percent, 14 days ahead
+      forecasts  baseline  model
+2024        315      5.60   5.31
+2025        235      5.53   4.92
+all         550      5.57   5.14
+```
+
