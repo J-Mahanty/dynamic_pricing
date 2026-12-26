@@ -1,7 +1,9 @@
 # Dynamic Pricing
 Dynamic Pricing agents (TCS COE)
 
-<hr>
+<hr> <hr>
+
+# Cost Model 
 
 We start with one commodity ( Potatoes in West Bengal from 2015 to 2026). 
 
@@ -65,4 +67,13 @@ Average error in percent, 14 days ahead
 2025        235      5.53   4.92
 all         550      5.57   5.14
 ```
+<hr>
+
+# Thomposon Sampling 
+The cost model uses actual data to estimate the cost price of the commidity. 
+
+# Temporary 
+At the usual price, we sell 100 kg a day. The usual price means cost + 25%, which is what we assume shoppers are used to paying.\
+If our price is 1% above that, we sell 2% less. If it's 1% below, we sell 2% more.\
+Each day is randomly busier or quieter, by about 15%, because real shops aren't the same every day.
 
