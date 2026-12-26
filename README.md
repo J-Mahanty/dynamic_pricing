@@ -69,7 +69,7 @@ all         550      5.57   5.14
 ```
 <hr> <hr>
 
-# Thomposon Sampling 
+# Thompson Sampling 
 
 Note : Make sure to delete the models folder if it already exists if you wish to change the models settings and start again\
 <br>
