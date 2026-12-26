@@ -1,4 +1,4 @@
-# dynamic_pricing
+# Dynamic Pricing
 Dynamic Pricing agents (TCS COE)
 
 <hr>
@@ -30,4 +30,8 @@ The data from the years is used up as such -
 
 <hr> 
 
-For any given data, run ```src\cost_model_baseline.py``` to see the no-model benchmarks. 
+For any given data, run ```src\cost_model_baseline.py``` to see the no-model benchmarks.
+
+LightGBM uses the steps - prepare a table, train, predict, check, for each forecast. The data is then used to train this model based on the functionality needed. The first model uses the above data to predict the cost price relating to a commodity. 
+
+Run the model with ```src\cost_model.py``` 
