@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Potato prices</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>What should we charge for potatoes?</h1>
+    <p id="market">No prices yet. Run python src/pricing.py, then reload this page.</p>
+
+    <div id="content" hidden>
+      <div class="price">
+        <span id="next-date"></span>
+        <strong id="next-price"></strong>
+        per kg
+      </div>
+
+      <h2>Coming prices</h2>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Expected cost</th><th>We add</th><th>We charge</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p>All prices are per kg. This is a demo: costs come from real market prices, but shoppers are simulated.</p>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
