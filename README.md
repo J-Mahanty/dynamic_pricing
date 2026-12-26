@@ -67,7 +67,7 @@ Average error in percent, 14 days ahead
 2025        235      5.53   4.92
 all         550      5.57   5.14
 ```
-<hr>
+<hr> <hr>
 
 # Thomposon Sampling 
 The cost model uses actual data to estimate the cost price of the commidity. 
