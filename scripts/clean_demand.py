@@ -10,6 +10,8 @@ COMMODITY = CONFIG["commodity"]
 DEMAND_ITEM = CONFIG["products"][COMMODITY]["demand_item"]
 DEMAND_FOLDER = PROJECT_FOLDER / CONFIG["demand_data_folder"]
 DEMAND_FILE = PROJECT_FOLDER / CONFIG["processed_folder"] / f"{COMMODITY}_demand.csv"
+ALL_ITEMS_FILE = PROJECT_FOLDER / CONFIG["processed_folder"] / "all_items_demand.csv"
+MIN_DAYS = 180
 
 
 # Annex 1 has the item code vs item name, using it to find the commodity we need and returns item code
@@ -20,11 +22,11 @@ def find_item_code():
         raise SystemExit(f"Expected one item called {DEMAND_ITEM}, found {len(codes)}")
     return codes.iloc[0]
 
-# Find out the item required and their sales data from Annex 2 
-def load_sales(item_code):
+
+# Reads all items from Annex 2
+def read_all_sales():
     sales = pd.read_csv(DEMAND_FOLDER / "annex2.csv", parse_dates=["Date"])
-    is_wanted = (sales["Item Code"] == item_code) & (sales["Sale or Return"] == "sale")
-    return sales[is_wanted].rename(
+    return sales[sales["Sale or Return"] == "sale"].rename(
         columns={
             "Date": "date",
             "Quantity Sold (kilo)": "kg",
@@ -34,10 +36,19 @@ def load_sales(item_code):
     )
 
 
-# Returns the cost at which the demand was met (Annex 3)
-def load_costs(item_code):
-    costs = pd.read_csv(DEMAND_FOLDER / "annex3.csv", parse_dates=["Date"])
-    costs = costs[costs["Item Code"] == item_code]
+# Reads all items from Annex 3
+def read_all_costs():
+    return pd.read_csv(DEMAND_FOLDER / "annex3.csv", parse_dates=["Date"])
+
+
+# Find out the item required and their sales data from read_all_sales()
+def load_sales(all_sales, item_code):
+    return all_sales[all_sales["Item Code"] == item_code]
+
+
+# Returns the cost at which the demand was met from read_all_costs()
+def load_costs(all_costs, item_code):
+    costs = all_costs[all_costs["Item Code"] == item_code]
     return costs.set_index("Date")["Wholesale Price (RMB/kg)"]
 
 
@@ -57,6 +68,17 @@ def to_daily_sales(sales, costs):
     return daily.dropna().round(3).rename_axis("date").reset_index()
 
 
+# Makes a table for every item in the shop
+def make_all_items(all_sales, all_costs):
+    tables = []
+    for item_code, sales in all_sales.groupby("Item Code"):
+        daily = to_daily_sales(sales, load_costs(all_costs, item_code))
+        daily = daily[(daily[["price", "cost", "kg_sold"]] > 0).all(axis=1)]
+        if len(daily) >= MIN_DAYS:
+            tables.append(daily.assign(item_code=item_code))
+    return pd.concat(tables)
+
+
 # Only printing the report
 def print_report(daily):
     markup = (daily["price"] / daily["cost"] - 1) * 100
@@ -74,9 +96,16 @@ def print_report(daily):
 
 def main():
     item_code = find_item_code()
-    daily = to_daily_sales(load_sales(item_code), load_costs(item_code))
+    all_sales = read_all_sales()
+    all_costs = read_all_costs()
+
+    daily = to_daily_sales(load_sales(all_sales, item_code), load_costs(all_costs, item_code))
     daily.to_csv(DEMAND_FILE, index=False)
     print_report(daily)
+
+    all_items = make_all_items(all_sales, all_costs)
+    all_items.to_csv(ALL_ITEMS_FILE, index=False)
+    print(f"\nAll items: {all_items['item_code'].nunique()} vegetables, {len(all_items)} rows")
 
 
 if __name__ == "__main__":
