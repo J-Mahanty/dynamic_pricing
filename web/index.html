@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Potato Prices</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Potato Prices</h1>
+    <p id="message">No prices yet. Run python src/pricing.py</p>
+
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Expected Cost</th><th>Markup</th><th>Priced at</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <h2>Past prices</h2>
+    <p id="month"></p>
+    <svg id="chart" viewBox="0 0 600 220"></svg>
+    <p><span class="blue">Blue: cost</span> &nbsp; <span class="red">Red: our price</span></p>
+    <button id="play">Play</button>
+
+    <p>Prices are per kg. Sales are simulated.</p>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
