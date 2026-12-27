@@ -1,0 +1,45 @@
+body {
+  max-width: 600px;
+  margin: 20px auto;
+  padding: 0 15px;
+  font-family: Arial, sans-serif;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #999999;
+  padding: 8px;
+  text-align: left;
+}
+
+th {
+  background: #eeeeee;
+}
+
+svg {
+  width: 100%;
+  border: 1px solid #999999;
+}
+
+polyline {
+  fill: none;
+  stroke-width: 3;
+}
+
+.blue {
+  color: blue;
+}
+
+.red {
+  color: red;
+}
+
+button {
+  padding: 8px 20px;
+  font-size: 16px;
+}
