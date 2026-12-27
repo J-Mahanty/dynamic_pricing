@@ -1,20 +1,13 @@
+const data = window.PRICING;
+
 const dateInput = document.getElementById("date");
 const startButton = document.getElementById("start");
 const skipButtons = document.querySelectorAll(".skip");
 const message = document.getElementById("message");
 const rows = document.getElementById("rows");
 
-let days = [];
-
-async function request(path, body) {
-  const options = body ? { method: "POST", body: JSON.stringify(body) } : {};
-  const response = await fetch(path, options);
-  const content = await response.json();
-  if (!response.ok) {
-    throw new Error(content.error);
-  }
-  return content;
-}
+let first = 0;
+let current = 0;
 
 function addRow(day) {
   const row = rows.insertRow(0);
@@ -25,6 +18,7 @@ function addRow(day) {
 }
 
 function drawChart() {
+  const days = data.days.slice(first, current + 1);
   const highest = Math.max(...days.map((day) => day.price));
   const step = 580 / Math.max(days.length - 1, 1);
   const getPoints = (name) =>
@@ -35,66 +29,54 @@ function drawChart() {
   document.getElementById("month").textContent = days[0].date + " to " + days[days.length - 1].date;
 }
 
-function describeDay(day) {
-  const total = "Learnt from " + day.days_learned + " real days so far.";
-  const sales = day.finished && day.finished.sales;
-  if (!sales) {
-    return total;
-  }
-  return (
-    "The day before, the model expected " + sales.expected_kg.toFixed(1) +
-    " kg to sell and the shop sold " + sales.real_kg.toFixed(1) + " kg. " + total
-  );
+function showMessage() {
+  const total = "Learnt from " + data.days[current].days_learnt + " real days so far.";
+  const sales = current > first && data.days[current - 1].sales;
+  message.textContent = sales
+    ? "The day before, the model expected " + sales.expected_kg.toFixed(1) +
+      " kg to sell and the shop sold " + sales.kg_sold.toFixed(1) + " kg. " + total
+    : total;
 }
 
-function showDay(day) {
-  days.push(day);
-  addRow(day);
+function update() {
   drawChart();
-  message.textContent = describeDay(day);
-}
-
-function isFinished() {
-  return days.length === 0 || days[days.length - 1].is_last;
-}
-
-function setButtons(isBusy) {
-  startButton.disabled = isBusy;
+  showMessage();
   skipButtons.forEach((button) => {
-    button.disabled = isBusy || isFinished();
+    button.disabled = current === data.days.length - 1;
   });
 }
 
-async function run(action) {
-  setButtons(true);
-  try {
-    await action();
-  } catch (error) {
-    message.textContent = error.message;
+function start() {
+  const chosen = data.days.findIndex((day) => day.date === dateInput.value);
+  if (chosen === -1) {
+    message.textContent = "Choose a date from " + dateInput.min + " to " + dateInput.max;
+    return;
   }
-  setButtons(false);
-}
-
-async function start() {
-  const day = await request("/start", { date: dateInput.value });
-  days = [];
+  first = chosen;
+  current = chosen;
   rows.innerHTML = "";
-  showDay(day);
+  addRow(data.days[current]);
+  update();
 }
 
-async function skip(count) {
-  for (let i = 0; i < count && !isFinished(); i++) {
-    showDay(await request("/next", {}));
+function skip(count) {
+  const last = Math.min(current + count, data.days.length - 1);
+  while (current < last) {
+    current++;
+    addRow(data.days[current]);
   }
+  update();
 }
 
-startButton.onclick = () => run(start);
-skipButtons.forEach((button) => {
-  button.onclick = () => run(() => skip(Number(button.value)));
-});
-
-request("/settings").then((settings) => {
-  dateInput.min = settings.first;
-  dateInput.max = settings.last;
-  dateInput.value = settings.default;
-});
+if (data && data.days) {
+  dateInput.min = data.days[0].date;
+  dateInput.max = data.days[data.days.length - 1].date;
+  dateInput.value = dateInput.min;
+  startButton.onclick = start;
+  skipButtons.forEach((button) => {
+    button.onclick = () => skip(Number(button.value));
+  });
+} else {
+  startButton.disabled = true;
+  message.textContent = "No prices yet. Run python src/pricing.py --web";
+}
