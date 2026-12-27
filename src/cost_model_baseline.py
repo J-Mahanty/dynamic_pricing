@@ -1,14 +1,15 @@
 from pathlib import Path
-
+import json
 import pandas as pd
 
-COMMODITY = "potato"
-HORIZONS = [1, 7, 14]
-TEST_START = "2024-01-01"
-TEST_END = "2025-11-05"
-
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
-CLEAN_FILE = PROJECT_FOLDER / "data" / "processed" / f"{COMMODITY}_clean.csv"
+CONFIG = json.loads((PROJECT_FOLDER / "config.json").read_text())
+
+COMMODITY = CONFIG["commodity"]
+HORIZONS = [1, 7, 14]
+TEST_START = CONFIG["test_start"]
+TEST_END = CONFIG["test_end"]
+CLEAN_FILE = PROJECT_FOLDER / CONFIG["processed_folder"] / f"{COMMODITY}_clean.csv"
 
 # Offsets the prices by 1, In order to compare today's and tomorrows prices side by side
 def add_future_price(daily, horizon):
