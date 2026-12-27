@@ -16,16 +16,11 @@ from cost_model import (
     predict_price,
     train_until,  
 )
-from cost_model_baseline import CLEAN_FILE, COMMODITY
+from cost_model_baseline import CLEAN_FILE, COMMODITY, CONFIG, PROJECT_FOLDER
 
 RESULTS_FILE = CLEAN_FILE.parent / f"{COMMODITY}_simulated_sales.csv"
 
-PROJECT_FOLDER = CLEAN_FILE.parents[2]
-CONFIG = {
-    "market": "Kalipur",
-    "web_data_file": "web/data.js",
-}
-MARKET = CONFIG["market"]
+MARKET = CONFIG["products"][COMMODITY]["market"]
 WEB_DATA_FILE = PROJECT_FOLDER / CONFIG["web_data_file"]
 
 # The markups Thompson sampling can choose from (0.10 means 10%))

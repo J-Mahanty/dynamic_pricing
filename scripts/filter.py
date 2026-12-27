@@ -1,14 +1,17 @@
+import json 
+
 from pathlib import Path 
 import pandas as pd 
 
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
-RAW_FOLDER = PROJECT_FOLDER / "data" / "raw"
-PROCESSED_FOLDER = PROJECT_FOLDER / "data" / "processed"
+CONFIG = json.loads((PROJECT_FOLDER / "config.json").read_text())
 
-YEARS = range(2015, 2027)
-STATE = "west bengal"
+RAW_FOLDER = PROJECT_FOLDER / CONFIG["cost_data_folder"]
+PROCESSED_FOLDER = PROJECT_FOLDER / CONFIG["processed_folder"]
+YEARS = range(CONFIG["first_year"], CONFIG["last_year"] + 1)
+STATE = CONFIG["state"]
 STATE_NAME = STATE.replace(" ", "_")
-COMMODITY = "potato"
+COMMODITY = CONFIG["commodity"]
 CHUNK_SIZE = 1_000_000
 
 # Finds all occurrences of 'West Bengal', Ignore case
@@ -48,8 +51,8 @@ def main():
     commodity_prices = state_prices[matches(state_prices["commodity"], COMMODITY)]
 
     PROCESSED_FOLDER.mkdir(parents=True, exist_ok=True)
-    state_prices.to_csv(PROCESSED_FOLDER / "{STATE_NAME}.csv", index=False)
-    commodity_prices.to_csv(PROCESSED_FOLDER / "{COMMODITY}_{STATE_NAME}.csv", index=False)
+    state_prices.to_csv(PROCESSED_FOLDER / f"{STATE_NAME}.csv", index=False)
+    commodity_prices.to_csv(PROCESSED_FOLDER / f"{COMMODITY}_{STATE_NAME}.csv", index=False)
 
     print_summary(commodity_prices)
 

@@ -1,0 +1,19 @@
+{
+  "commodity": "brinjal",
+  "products": {
+    "brinjal": {
+      "market": "Sealdah Koley Market",
+      "demand_item": "Eggplant (2)"
+    }
+  },
+  "state": "west bengal",
+  "cost_data_folder": "data/raw/cost",
+  "demand_data_folder": "data/raw/demand",
+  "processed_folder": "data/processed",
+  "models_folder": "models",
+  "web_data_file": "web/data.js",
+  "first_year": 2015,
+  "last_year": 2026,
+  "test_start": "2024-01-01",
+  "test_end": "2025-11-05"
+}

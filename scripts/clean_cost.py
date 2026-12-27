@@ -1,10 +1,15 @@
+import json 
+
 from pathlib import Path
 
 import pandas as pd
 
-COMMODITY = "potato"
-STATE = "west_bengal"
-MARKET = "Kalipur"
+PROJECT_FOLDER = Path(__file__).resolve().parent.parent
+CONFIG = json.loads((PROJECT_FOLDER / "config.json").read_text())
+
+COMMODITY = CONFIG["commodity"]
+STATE = CONFIG["state"].replace(" ", "_")
+MARKET = CONFIG["products"][COMMODITY]["market"]
 
 MARKET_SUFFIX = " APMC"
 PRICE_COLUMNS = ["min_price", "max_price", "modal_price"]
@@ -12,11 +17,11 @@ ROLLING_DAYS = 15
 SUSPICIOUS_RATIO = 2
 
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
-PROCESSED_FOLDER = PROJECT_FOLDER / "data" / "processed"
+PROCESSED_FOLDER = PROJECT_FOLDER / CONFIG["processed_folder"]
 PRICES_FILE = PROCESSED_FOLDER / f"{COMMODITY}_{STATE}.csv"
 CLEAN_FILE = PROCESSED_FOLDER / f"{COMMODITY}_clean.csv"
 
-# Read the potato file and returns only the current market
+# Read the file and returns only the current market
 def load_market(path):
     prices = pd.read_csv(path, parse_dates=["arrival_date"])
     prices["market"] = prices["market"].str.strip().str.removesuffix(MARKET_SUFFIX)
