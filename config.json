@@ -1,7 +1,7 @@
 {
-  "commodity": "potato",
+  "commodity": "brinjal",
   "state": "west bengal",
-  "market": "Kalipur",
+  "market": "Sealdah Koley Market",
   "cost_data_folder": "data/raw/cost",
   "demand_data_folder": "data/raw/demand",
   "processed_folder": "data/processed",

@@ -5,7 +5,7 @@ Dynamic Pricing agents (TCS COE)
 
 # Cost Model 
 
-We start with one commodity ( Potatoes in West Bengal from 2015 to 2026). 
+We start with one commodity.
 
 Using this dataset - https://www.kaggle.com/datasets/khandelwalmanas/daily-commodity-prices-india?select=csv
 Save the yearly files, preferably from 2015 to 2026 in ```data\raw\cost\```
@@ -17,10 +17,11 @@ Only the specific commodity files are uploaded, rest can be created using the fi
 
 <hr>
 
-The data then passes through ```scripts\eda_markets.py``` for Exploratory Data Anylysis to find out what the data currently looks like and updating ```scripts\clean.py``` if required. Otherwise running them in order will be fine.\
+Note : To test on new data, model needs to first trained on it, run ```scripts\filter.py``` and then ```scripts\clean_cost.py``` and check for any irregularities.\
+The data then passes through ```scripts\eda_markets.py``` for Exploratory Data Anylysis to find out what the data currently looks like and updating ```scripts\clean_cost.py``` if required. Otherwise running them in order will be fine.\
 Only the rows corressponding to one market are returned\
 <br>
-Make sure to choose a market that has appropriate data, or in the real scenario the market coressponding to where we purchase from. This data is used to train our first LightGBM model that analyses cost. The ```scripts\clean.py``` file is used to check if the data is good to use. 
+Make sure to choose a market that has appropriate data, or in the real scenario the market coressponding to where we purchase from. This data is used to train our first LightGBM model that analyses cost. The ```scripts\clean_cost.py``` file is used to check if the data is good to use. 
 
 <hr>
 
@@ -46,7 +47,7 @@ It predicts the price 1, 7 or 14 days ahead\
 For a normal run : ```python src/cost_model.py``` ( upto 2023)
 For a final test, run : ```python src/cost_model.py --final-test``` ( Checks using 2024 and 2025)
 
-These are the outputs of the final test on the first commodity (potato in west bengal)
+These are the outputs of the final test on the first commodity (Potato in West Bengal)
 
 ```
 Average error in percent, 1 days ahead
@@ -66,6 +67,36 @@ Average error in percent, 14 days ahead
 2024        315      5.60   5.31
 2025        235      5.53   4.92
 all         550      5.57   5.14
+```
+
+The model was then trained on the 2nd commodity, which was ultimately used (Brinjal in West Bengal)
+```
+Average error in percent, 1 days ahead
+      forecasts  baseline  model
+2019        350      5.91   5.91
+2020        333      5.92   5.92
+2021        356      3.86   3.86
+2022        358      5.05   5.05
+2023        308      5.33   5.33
+all        1705      5.20   5.20
+
+Average error in percent, 7 days ahead
+      forecasts  baseline  model
+2019        341     18.22  17.25
+2020        325     14.37  14.01
+2021        348     10.11  10.55
+2022        350     15.76  15.48
+2023        303     16.03  15.47
+all        1667     14.86  14.53
+
+Average error in percent, 14 days ahead
+      forecasts  baseline  model
+2019        334     25.33  22.15
+2020        317     20.99  19.76
+2021        341     14.72  14.98
+2022        343     23.76  22.28
+2023        296     22.91  21.85
+all        1631     21.50  20.16
 ```
 <hr> <hr>
 # Demand Model 
