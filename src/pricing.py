@@ -1,15 +1,10 @@
-import json
-
 import numpy as np
 import pandas as pd
 
 import cost_model
 import demand_model
-from cost_model_baseline import CLEAN_FILE, COMMODITY, CONFIG, PROJECT_FOLDER
+from cost_model_baseline import CLEAN_FILE
 from demand_model_baseline import CHECK_PERIODS, load_daily_sales, select_period
-
-MARKET = CONFIG["products"][COMMODITY]["market"]
-WEB_DATA_FILE = PROJECT_FOLDER / CONFIG["web_data_file"]
 
 # The markups Thompson sampling can choose from (0.45 means 45%))
 MARKUPS = [0.45, 0.50, 0.55, 0.60, 0.65]
@@ -102,35 +97,6 @@ def choose_markup(expected_sales, results, random):
         correction = ratios.mean() + uncertainty * random.standard_t(len(ratios) - 1)
         imagined[markup] = markup * expected_sales[markup] * correction
     return max(imagined, key=imagined.get)
-
-
-# NEED TO UPDATE THIS FUNCTION 
-def save_for_web(rows, latest_cost, latest_day, sales):
-    predictions = []
-    for row in rows:
-        past_forecast = sales[f"forecast_cost_{row['days_ahead']}d"]
-        past_error = (past_forecast / sales["real_cost"] - 1).abs().mean() * 100
-        predictions.append({**row, "typical_error_percent": past_error})
-
-    content = {
-        "commodity": COMMODITY,
-        "market": MARKET,
-        "latest_date": f"{latest_day:%Y-%m-%d}",
-        "latest_cost": latest_cost,
-        "predictions": predictions,
-        "history": [
-            {"date": f"{day.date:%Y-%m-%d}", "cost": day.real_cost, "price": day.price_per_kg_1d}
-            for day in sales.itertuples()
-        ],
-        "markups": MARKUPS,
-        "shopper_rule": {
-            "usual_kg": cost_model.USUAL_KG,
-            "usual_markup": USUAL_MARKUP,
-            "price_sensitivity": cost_model.PRICE_SENSITIVITY,
-        },
-    }
-    WEB_DATA_FILE.parent.mkdir(exist_ok=True)
-    WEB_DATA_FILE.write_text(f"window.PRICING = {json.dumps(content)};\n", encoding="utf-8")
 
 
 # Setting the next day's prices
