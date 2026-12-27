@@ -3,6 +3,7 @@
   "state": "west bengal",
   "market": "Kalipur",
   "cost_data_folder": "data/raw/cost",
+  "demand_data_folder": "data/raw/demand",
   "processed_folder": "data/processed",
   "models_folder": "models",
   "web_data_file": "web/data.js",

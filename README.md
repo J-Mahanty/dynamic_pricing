@@ -7,7 +7,7 @@ Dynamic Pricing agents (TCS COE)
 
 We start with one commodity ( Potatoes in West Bengal from 2015 to 2026). 
 
-Using this database - https://www.kaggle.com/datasets/khandelwalmanas/daily-commodity-prices-india?select=csv
+Using this dataset - https://www.kaggle.com/datasets/khandelwalmanas/daily-commodity-prices-india?select=csv
 Save the yearly files, preferably from 2015 to 2026 in ```data\raw\cost\```
 
 To add a new commodity from West Bengal- change the value of state in ```scripts\filter.py```
@@ -67,6 +67,11 @@ Average error in percent, 14 days ahead
 2025        235      5.53   4.92
 all         550      5.57   5.14
 ```
+<hr> <hr>
+# Demand Model 
+
+Using this dataset as our sample retailer - https://www.kaggle.com/datasets/yapwh1208/supermarket-sales-data to train another LightGBM Model. Both of these are then used to estimate a better selling price for the next day. 
+
 <hr> <hr>
 
 # Thompson Sampling 
