@@ -1,7 +1,12 @@
 {
   "commodity": "brinjal",
+  "products": {
+    "brinjal": {
+      "market": "Sealdah Koley Market",
+      "demand_item": "Eggplant (2)"
+    }
+  },
   "state": "west bengal",
-  "market": "Sealdah Koley Market",
   "cost_data_folder": "data/raw/cost",
   "demand_data_folder": "data/raw/demand",
   "processed_folder": "data/processed",

@@ -9,7 +9,7 @@ CONFIG = json.loads((PROJECT_FOLDER / "config.json").read_text())
 
 COMMODITY = CONFIG["commodity"]
 STATE = CONFIG["state"].replace(" ", "_")
-MARKET = CONFIG["market"]
+MARKET = CONFIG["products"][COMMODITY]["market"]
 
 MARKET_SUFFIX = " APMC"
 PRICE_COLUMNS = ["min_price", "max_price", "modal_price"]
@@ -21,7 +21,7 @@ PROCESSED_FOLDER = PROJECT_FOLDER / CONFIG["processed_folder"]
 PRICES_FILE = PROCESSED_FOLDER / f"{COMMODITY}_{STATE}.csv"
 CLEAN_FILE = PROCESSED_FOLDER / f"{COMMODITY}_clean.csv"
 
-# Read the potato file and returns only the current market
+# Read the file and returns only the current market
 def load_market(path):
     prices = pd.read_csv(path, parse_dates=["arrival_date"])
     prices["market"] = prices["market"].str.strip().str.removesuffix(MARKET_SUFFIX)

@@ -17,11 +17,11 @@ Only the specific commodity files are uploaded, rest can be created using the fi
 
 <hr>
 
-Note : To test on new data, model needs to first trained on it, run ```scripts\filter.py``` and then ```scripts\clean_cost.py``` and check for any irregularities.\
-The data then passes through ```scripts\eda_markets.py``` for Exploratory Data Anylysis to find out what the data currently looks like and updating ```scripts\clean_cost.py``` if required. Otherwise running them in order will be fine.\
+Note : To test on new data, model needs to first trained on it, run ```scripts\filter.py``` and then ```scripts\clean.py``` and check for any irregularities.\
+The data then passes through ```scripts\eda_markets.py``` for Exploratory Data Anylysis to find out what the data currently looks like and updating ```scripts\clean.py``` if required. Otherwise running them in order will be fine.\
 Only the rows corressponding to one market are returned\
 <br>
-Make sure to choose a market that has appropriate data, or in the real scenario the market coressponding to where we purchase from. This data is used to train our first LightGBM model that analyses cost. The ```scripts\clean_cost.py``` file is used to check if the data is good to use. 
+Make sure to choose a market that has appropriate data, or in the real scenario the market coressponding to where we purchase from. This data is used to train our first LightGBM model that analyses cost. The ```scripts\clean.py``` file is used to check if the data is good to use. 
 
 <hr>
 
@@ -98,6 +98,7 @@ Average error in percent, 14 days ahead
 2023        296     22.91  21.85
 all        1631     21.50  20.16
 ```
+
 <hr> <hr>
 # Demand Model 
 

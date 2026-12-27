@@ -20,7 +20,7 @@ from cost_model_baseline import CLEAN_FILE, COMMODITY, CONFIG, PROJECT_FOLDER
 
 RESULTS_FILE = CLEAN_FILE.parent / f"{COMMODITY}_simulated_sales.csv"
 
-MARKET = CONFIG["market"]
+MARKET = CONFIG["products"][COMMODITY]["market"]
 WEB_DATA_FILE = PROJECT_FOLDER / CONFIG["web_data_file"]
 
 # The markups Thompson sampling can choose from (0.10 means 10%))
