@@ -1,0 +1,13 @@
+{
+  "commodity": "potato",
+  "state": "west bengal",
+  "market": "Kalipur",
+  "cost_data_folder": "data/raw/cost",
+  "processed_folder": "data/processed",
+  "models_folder": "models",
+  "web_data_file": "web/data.js",
+  "first_year": 2015,
+  "last_year": 2026,
+  "test_start": "2024-01-01",
+  "test_end": "2025-11-05"
+}

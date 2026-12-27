@@ -1,10 +1,15 @@
+import json 
+
 from pathlib import Path
 
 import pandas as pd
 
-COMMODITY = "potato"
-STATE = "west_bengal"
-MARKET = "Kalipur"
+PROJECT_FOLDER = Path(__file__).resolve().parent.parent
+CONFIG = json.loads((PROJECT_FOLDER / "config.json").read_text())
+
+COMMODITY = CONFIG["commodity"]
+STATE = CONFIG["state"].replace(" ", "_")
+MARKET = CONFIG["market"]
 
 MARKET_SUFFIX = " APMC"
 PRICE_COLUMNS = ["min_price", "max_price", "modal_price"]
@@ -12,7 +17,7 @@ ROLLING_DAYS = 15
 SUSPICIOUS_RATIO = 2
 
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
-PROCESSED_FOLDER = PROJECT_FOLDER / "data" / "processed"
+PROCESSED_FOLDER = PROJECT_FOLDER / CONFIG["processed_folder"]
 PRICES_FILE = PROCESSED_FOLDER / f"{COMMODITY}_{STATE}.csv"
 CLEAN_FILE = PROCESSED_FOLDER / f"{COMMODITY}_clean.csv"
 

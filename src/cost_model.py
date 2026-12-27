@@ -8,13 +8,15 @@ from lightgbm import Booster, LGBMRegressor
 from cost_model_baseline import (
     CLEAN_FILE,
     COMMODITY,
+    CONFIG,
+    PROJECT_FOLDER,
     TEST_END,
     TEST_START,
     add_future_price,
     score,
 )
 
-STATE = "west_bengal"
+STATE = CONFIG["state"].replace(" ", "_")
 MARKET_SUFFIX = " APMC"
 ALL_MARKETS_FILE = CLEAN_FILE.parent / f"{COMMODITY}_{STATE}.csv"
 
@@ -42,7 +44,7 @@ BLEND_SHARE = 0.5
 KG_PER_QUINTAL = 100
 
 
-MODELS_FILE = CLEAN_FILE.parents[2] / "models" / f"{COMMODITY}_cost_model.json"
+MODELS_FILE = PROJECT_FOLDER / CONFIG["models_folder"] / f"{COMMODITY}_cost_model.json"
 RETRAIN_AFTER_DAYS = 90  
 CHECK_DAYS = 45  
 

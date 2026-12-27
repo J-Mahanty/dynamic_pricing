@@ -8,7 +8,7 @@ Dynamic Pricing agents (TCS COE)
 We start with one commodity ( Potatoes in West Bengal from 2015 to 2026). 
 
 Using this database - https://www.kaggle.com/datasets/khandelwalmanas/daily-commodity-prices-india?select=csv
-Save the yearly files, preferably from 2015 to 2026 in ```data\raw\```
+Save the yearly files, preferably from 2015 to 2026 in ```data\raw\cost\```
 
 To add a new commodity from West Bengal- change the value of state in ```scripts\filter.py```
 Can use the same process to create a new state too. 
