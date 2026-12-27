@@ -102,7 +102,36 @@ all        1631     21.50  20.16
 <hr> <hr>
 # Demand Model 
 
-Using this dataset as our sample retailer - https://www.kaggle.com/datasets/yapwh1208/supermarket-sales-data to train another LightGBM Model. Both of these are then used to estimate a better selling price for the next day. 
+Using this dataset as our sample retailer - https://www.kaggle.com/datasets/yapwh1208/supermarket-sales-data to train another LightGBM Model. Both of these are then used to estimate a better selling price for the next day.\
+
+The model is also trained on available data on all items.\
+It uses ```clean_demand.py``` to clean and curate the data for the model to train on.
+
+<hr> 
+
+The data is separated as follows\
+
+2020 - 2022 : Training\
+2023 : Testing
+
+<hr>
+
+Using brinjal as the same commodity (to maintain uniformity with the above model)
+
+```
+Demand error in percent for brinjal, one day ahead
+              days  baseline  all_items  all_items_shop  average
+2023 Jan-Jun   180      36.0      29.69           28.52    28.58
+all            180      36.0      29.69           28.52    28.58
+
+Change in sales (percent) if the price had been different:
+      all_items  all_items_shop  average
+-20%       10.5            11.7      9.8
+-10%        3.8             4.6      3.7
++0%         0.0             0.0      0.0
++10%       -4.4            -4.6     -3.6
++20%       -7.5            -7.9     -6.9
+```
 
 <hr> <hr>
 
