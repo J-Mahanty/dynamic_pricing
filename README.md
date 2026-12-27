@@ -1,6 +1,24 @@
 # Dynamic Pricing
 Dynamic Pricing agents (TCS COE)
 
+This Project uses - 
+- Cost Model : LightGBM, trained on real agricultural dataset on wholesale prices, as the retailer's buying cost
+- Demand Model : LightGBM, trained on supermarket sales dataset as retailer's demand against price
+- Thompson Sampling : Choose a price for the retailer for the next day
+For one sample commodity. 
+
+In order to use this model on already trained data : run the steps\
+Install the requirements : ```pip install -r requirements.txt```\
+To get the next day's price : ```python src/pricing.py```\
+To open the web page : ```python demo/demo.py```
+
+For using on a different dataset or for another retailer, the models can be trained on using the steps given below by adding the datasets in the appropriate places. Filtering and Cleaning files may also need to be changed if data is not appropriate. 
+
+**Note** : The current model is trained upto at least end of 2022, so the price prediction on the web page is shown from 1st January 2023.\
+Click to go the next day, or skip ahead a few days to see the prediction. 
+
+The project is also expected to learn from more day to day data when used by retailer using frequent inputs of sales data using a database system. 
+
 <hr> <hr>
 
 # Cost Model 
@@ -10,26 +28,25 @@ We start with one commodity.
 Using this dataset - https://www.kaggle.com/datasets/khandelwalmanas/daily-commodity-prices-india?select=csv
 Save the yearly files, preferably from 2015 to 2026 in ```data\raw\cost\```
 
-To add a new commodity from West Bengal- change the value of state in ```scripts\filter.py```
+To add a new commodity from West Bengal or other states - add it under `products` in ```config.json``` and change the value of state and commodity
 Can use the same process to create a new state too. 
 
 Only the specific commodity files are uploaded, rest can be created using the filter.py script again. 
 
 <hr>
 
-Note : To test on new data, model needs to first trained on it, run ```scripts\filter.py``` and then ```scripts\clean.py``` and check for any irregularities.\
-The data then passes through ```scripts\eda_markets.py``` for Exploratory Data Anylysis to find out what the data currently looks like and updating ```scripts\clean.py``` if required. Otherwise running them in order will be fine.\
+Note : To test on new data, model needs to first trained on it, run ```scripts\filter.py``` and then ```scripts\clean_cost.py``` and check for any irregularities.\
+The data then passes through ```scripts\eda_markets.py``` for Exploratory Data Anylysis to find out what the data currently looks like and updating ```scripts\clean_cost.py``` if required. Otherwise running them in order will be fine.\
 Only the rows corressponding to one market are returned\
 <br>
-Make sure to choose a market that has appropriate data, or in the real scenario the market coressponding to where we purchase from. This data is used to train our first LightGBM model that analyses cost. The ```scripts\clean.py``` file is used to check if the data is good to use. 
+Make sure to choose a market that has appropriate data, or in the real scenario the market coressponding to where we purchase from. This data is used to train our first LightGBM model that analyses cost. The ```scripts\clean_cost.py``` file is used to check if the data is good to use. 
 
 <hr>
 
 The data from the years is used up as such - 
 
 2015 - 2023 : Training\
-2024 - 2025 : Testing\
-2026 : Extra check
+2024 - 2025 : Testing
 
 <hr> 
 
@@ -40,14 +57,14 @@ LightGBM uses the steps - prepare a table, train, predict, check, for each forec
 <hr>
 
 The model is trained and compared with the baseline for each case.\
-The model is then trained on other sellers to help increase the accurracy of the cost prediction.\
+The model is then trained on other markets to help increase the accurracy of the cost prediction.\
 It also takes into account the previous years to not learn patterns that do not exist.\
 <br>
 It predicts the price 1, 7 or 14 days ahead\
 For a normal run : ```python src/cost_model.py``` ( upto 2023)
 For a final test, run : ```python src/cost_model.py --final-test``` ( Checks using 2024 and 2025)
 
-These are the outputs of the final test on the first commodity (Potato in West Bengal)
+These are the outputs of the test on the first commodity (Potato in West Bengal)
 
 ```
 Average error in percent, 1 days ahead
@@ -69,7 +86,8 @@ Average error in percent, 14 days ahead
 all         550      5.57   5.14
 ```
 
-The model was then trained on the 2nd commodity, which was ultimately used (Brinjal in West Bengal)
+The model was then trained on the 2nd commodity, which was ultimately used (Brinjal in West Bengal). These are the outputs of the checks on 2019 to 2023.
+
 ```
 Average error in percent, 1 days ahead
       forecasts  baseline  model
@@ -102,14 +120,16 @@ all        1631     21.50  20.16
 <hr> <hr>
 # Demand Model 
 
-Using this dataset as our sample retailer - https://www.kaggle.com/datasets/yapwh1208/supermarket-sales-data to train another LightGBM Model. Both of these are then used to estimate a better selling price for the next day.\
+Using this dataset as our sample retailer - https://www.kaggle.com/datasets/yapwh1208/supermarket-sales-data to train another LightGBM Model. Both of these are then used to estimate a better selling price for the next day.
 
 The model is also trained on available data on all items.\
 It uses ```clean_demand.py``` to clean and curate the data for the model to train on.
 
+The sales data is licensed under CC BY-NC-SA 4.0 (non-commercial use only), and was cleaned and combined into daily sales.
+
 <hr> 
 
-The data is separated as follows\
+The data is separated as follows
 
 2020 - 2022 : Training\
 2023 : Testing
@@ -137,12 +157,10 @@ Change in sales (percent) if the price had been different:
 
 # Thompson Sampling 
 
-Note : Make sure to delete the models folder if it already exists if you wish to change the models settings and start again\
+Note : Make sure to delete the models folder if it already exists if you wish to change the models settings and start again
 <br>
 The cost model uses actual data to estimate the cost price of the commidity. 
+Similarly, the demand model estimates how much the retailer would sell at a markup based on the demands seen before.\
 
-# Temporary 
-At the usual price, we sell 100 kg a day. The usual price means cost + 25%, which is what we assume shoppers are used to paying.\
-If our price is 1% above that, we sell 2% less. If it's 1% below, we sell 2% more.\
-Each day is randomly busier or quieter, by about 15%, because real shops aren't the same every day.
+Thompson sampling then chooses the best option and determines what the selling price should be tomorrow. 
 
