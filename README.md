@@ -118,6 +118,7 @@ all        1631     21.50  20.16
 ```
 
 <hr> <hr>
+
 # Demand Model 
 
 Using this dataset as our sample retailer - https://www.kaggle.com/datasets/yapwh1208/supermarket-sales-data to train another LightGBM Model. Both of these are then used to estimate a better selling price for the next day.
