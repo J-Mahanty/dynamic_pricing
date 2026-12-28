@@ -29,31 +29,39 @@ The project is also expected to learn from more day to day data when used by ret
 ```
        Buying Cost                          Sales Volume
       data/raw/cost                       data/raw/demand
+     Existing dataset                     Existing dataset
           (csv)                                 (csv)
             |                                    |
             v                                    v
         filter.py                         clean_demand.py
        clean_cost.py                      (python scripts)
-      (python scripts)                           |
+      (python scripts)                      Developed for
+       Developed for                        this dataset 
+        this dataset                             |
             |                                    |
             v                                    v
       cost_model.py                       demand_model.py
     LightGBM: next day's               LightGBM: expected sales
         cost per kg                         at each markup
+   Microsoft (Open source)             Microsoft (Open Source)
+     trained from scratch               trained from scratch
             |                                    |
             +-----------------+------------------+
                               |
                               v
                          pricing.py
               Thompson sampling: picks the markup
+                        (python script)
                               |
                  +------------+------------+
                  |                         |
                  v                         v
          Next day's price             web/data.js
-          in the terminal                  |
+          in the terminal         (created by pricing.py)                 
+                                           |
                                            v
                                     web/index.html
+                                   (uses html, css, js)
 ```
 # Economic Rules Used
 
