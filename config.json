@@ -4,6 +4,22 @@
     "brinjal": {
       "market": "Sealdah Koley Market",
       "demand_item": "Eggplant (2)"
+    }, 
+    "capsicum": {
+      "market" : "Sealdah Koley Market", 
+      "demand_item" : "Wuhu Green Pepper (1)"
+    },
+    "cabbage": {
+      "market" : "Sealdah Koley Market", 
+      "demand_item" : "Chinese Cabbage"
+    },
+    "green chilli": {
+      "market" : "Sealdah Koley Market", 
+      "demand_item" : "Luosi Pepper"
+    },
+    "cauliflower": {
+      "market" : "Karsiyang (Matigara)", 
+      "demand_item" : "Qinggengsanhua"
     }
   },
   "state": "west bengal",

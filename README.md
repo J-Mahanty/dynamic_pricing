@@ -194,7 +194,7 @@ Using this dataset as our sample retailer - https://www.kaggle.com/datasets/yapw
 The model is also trained on available data on all items.\
 It uses ```clean_demand.py``` to clean and curate the data for the model to train on.
 
-The sales data is licensed under CC BY-NC-SA 4.0 (non-commercial use only), and was cleaned and combined into daily sales.
+The sales data is by yapwh1208, licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only). It was cleaned and combined into daily sales, which are shared under the same licence.
 
 <hr> 
 
