@@ -24,6 +24,63 @@ The project is also expected to learn from more day to day data when used by ret
 
 <hr> <hr>
 
+
+# Architecture
+```
+       Buying Cost                          Sales Volume
+      data/raw/cost                       data/raw/demand
+          (csv)                                 (csv)
+            |                                    |
+            v                                    v
+        filter.py                         clean_demand.py
+       clean_cost.py                      (python scripts)
+      (python scripts)                           |
+            |                                    |
+            v                                    v
+      cost_model.py                       demand_model.py
+    LightGBM: next day's               LightGBM: expected sales
+        cost per kg                         at each markup
+            |                                    |
+            +-----------------+------------------+
+                              |
+                              v
+                         pricing.py
+              Thompson sampling: picks the markup
+                              |
+                 +------------+------------+
+                 |                         |
+                 v                         v
+         Next day's price             web/data.js
+          in the terminal                  |
+                                           v
+                                    web/index.html
+```
+# Economic Rules Used
+
+**1. Selling Price** : 
+```
+Selling price = Cost x (1 + Markup)
+```
+
+**2. Price elasticity of demand** : 
+```
+Elasticity = % change in sales / % change in price
+```
+Note : This is not directly employed by a formula, LGBM for demand model learns this from real data given.
+
+**3. Profit maximisation** : 
+```
+Gross profit = (Selling price - Cost) x Quantity sold
+```
+**Factors accounted for in deciding the price for the next day :**
+- Buying Cost of the product 
+- Variation of buying cost with time 
+- Profit Maximizing markup 
+- Change in demand with time 
+- Change in demand with selling price
+
+<hr> <hr>
+
 # Cost Model 
 
 We start with one commodity.
@@ -167,4 +224,3 @@ The cost model uses actual data to estimate the cost price of the commidity.
 Similarly, the demand model estimates how much the retailer would sell at a markup based on the demands seen before.
 
 Thompson sampling then chooses the best option and determines what the selling price should be tomorrow. 
-

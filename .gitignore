@@ -2,5 +2,4 @@ data/raw/*
 data/processed/west_bengal.csv 
 .venv/
 __pycache__/
-data/processed/*_simulated_sales.csv
 models/
