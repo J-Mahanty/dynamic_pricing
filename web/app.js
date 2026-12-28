@@ -1,70 +1,82 @@
 const data = window.PRICING;
 
-function showTable() {
-  const rows = document.getElementById("rows");
-  for (const day of data.predictions) {
-    const row = rows.insertRow();
-    row.insertCell().textContent = day.date;
-    row.insertCell().textContent = "₹" + day.forecast_cost.toFixed(2);
-    row.insertCell().textContent = Math.round(day.markup_percent) + "%";
-    row.insertCell().textContent = "₹" + day.price_per_kg.toFixed(2);
-  }
+const dateInput = document.getElementById("date");
+const startButton = document.getElementById("start");
+const skipButtons = document.querySelectorAll(".skip");
+const message = document.getElementById("message");
+const rows = document.getElementById("rows");
+
+let first = 0;
+let current = 0;
+
+function addRow(day) {
+  const row = rows.insertRow(0);
+  row.insertCell().textContent = day.date;
+  row.insertCell().textContent = "₹" + day.cost.toFixed(2);
+  row.insertCell().textContent = Math.round(day.markup_percent) + "%";
+  row.insertCell().textContent = "₹" + day.price.toFixed(2);
 }
 
-function getMonths() {
-  const months = {};
-  for (const day of data.history) {
-    const name = day.date.slice(0, 7);
-    if (!months[name]) {
-      months[name] = { name: name, cost: 0, price: 0, days: 0 };
-    }
-    months[name].cost += day.cost;
-    months[name].price += day.price;
-    months[name].days += 1;
-  }
-  return Object.values(months).map((month) => ({
-    name: month.name,
-    cost: month.cost / month.days,
-    price: month.price / month.days,
-  }));
-}
+function drawChart() {
+  const days = data.days.slice(first, current + 1);
+  const highest = Math.max(...days.map((day) => day.price));
+  const step = 580 / Math.max(days.length - 1, 1);
+  const getPoints = (name) =>
+    days.map((day, i) => 10 + i * step + "," + (210 - (day[name] / highest) * 200)).join(" ");
 
-function drawChart(months, count) {
-  const highest = Math.max(...months.map((month) => month.price));
-  let costPoints = "";
-  let pricePoints = "";
-  for (let i = 0; i < count; i++) {
-    const x = 10 + (i * 580) / (months.length - 1);
-    costPoints += x + "," + (210 - (months[i].cost / highest) * 200) + " ";
-    pricePoints += x + "," + (210 - (months[i].price / highest) * 200) + " ";
-  }
   document.getElementById("chart").innerHTML =
-    `<polyline points="${costPoints}" stroke="blue" /><polyline points="${pricePoints}" stroke="red" />`;
-
-  const month = months[count - 1];
-  document.getElementById("month").textContent =
-    month.name + ": cost ₹" + month.cost.toFixed(2) + ", our price ₹" + month.price.toFixed(2);
+    `<polyline points="${getPoints("cost")}" stroke="blue" /><polyline points="${getPoints("price")}" stroke="red" />`;
+  document.getElementById("month").textContent = days[0].date + " to " + days[days.length - 1].date;
 }
 
-if (data) {
-  document.getElementById("message").textContent =
-    "Cost at " + data.market + " market on " + data.latest_date + ": ₹" + data.latest_cost.toFixed(2);
-  showTable();
+function showMessage() {
+  const total = "Learnt from " + data.days[current].days_learnt + " real days so far.";
+  const sales = current > first && data.days[current - 1].sales;
+  message.textContent = sales
+    ? "The day before, the model expected " + sales.expected_kg.toFixed(1) +
+      " kg to sell and the shop sold " + sales.kg_sold.toFixed(1) + " kg. " + total
+    : total;
+}
 
-  const months = getMonths();
-  drawChart(months, months.length);
+function update() {
+  drawChart();
+  showMessage();
+  skipButtons.forEach((button) => {
+    button.disabled = current === data.days.length - 1;
+  });
+}
 
-  const play = document.getElementById("play");
-  play.onclick = function () {
-    let count = 1;
-    play.disabled = true;
-    const timer = setInterval(function () {
-      drawChart(months, count);
-      if (count === months.length) {
-        clearInterval(timer);
-        play.disabled = false;
-      }
-      count++;
-    }, 400);
-  };
+function start() {
+  const chosen = data.days.findIndex((day) => day.date === dateInput.value);
+  if (chosen === -1) {
+    message.textContent = "Choose a date from " + dateInput.min + " to " + dateInput.max;
+    return;
+  }
+  first = chosen;
+  current = chosen;
+  rows.innerHTML = "";
+  addRow(data.days[current]);
+  update();
+}
+
+function skip(count) {
+  const last = Math.min(current + count, data.days.length - 1);
+  while (current < last) {
+    current++;
+    addRow(data.days[current]);
+  }
+  update();
+}
+
+if (data && data.days) {
+  dateInput.min = data.days[0].date;
+  dateInput.max = data.days[data.days.length - 1].date;
+  dateInput.value = dateInput.min;
+  startButton.onclick = start;
+  skipButtons.forEach((button) => {
+    button.onclick = () => skip(Number(button.value));
+  });
+} else {
+  startButton.disabled = true;
+  message.textContent = "No prices yet. Run python src/pricing.py --web";
 }

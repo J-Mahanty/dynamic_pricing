@@ -39,7 +39,8 @@ polyline {
   color: red;
 }
 
-button {
+button,
+input {
   padding: 8px 20px;
   font-size: 16px;
 }

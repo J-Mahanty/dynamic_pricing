@@ -8,7 +8,13 @@
   </head>
   <body>
     <h1>commodity Prices</h1>
-    <p id="message">No prices yet. Run python src/pricing.py</p>
+    <p>Start on <input type="date" id="date"> <button id="start">Predict</button></p>
+    <p id="message">Choose a date to start from</p>
+    <p>
+      <button class="skip" value="1" disabled>Try next day?</button>
+      <button class="skip" value="7" disabled>7 days</button>
+      <button class="skip" value="30" disabled>30 days</button>
+    </p>
 
     <table>
       <thead>
@@ -21,9 +27,8 @@
     <p id="month"></p>
     <svg id="chart" viewBox="0 0 600 220"></svg>
     <p><span class="blue">Blue: cost</span> &nbsp; <span class="red">Red: our price</span></p>
-    <button id="play">Play</button>
 
-    <p>Prices are per kg. Sales are simulated.</p>
+    <p>Prices are per kg. Sales are real supermarket records.</p>
 
     <script src="data.js"></script>
     <script src="app.js"></script>
