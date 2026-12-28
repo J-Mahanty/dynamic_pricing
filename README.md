@@ -10,7 +10,10 @@ For one sample commodity.
 In order to use this model on already trained data : run the steps\
 Install the requirements : ```pip install -r requirements.txt```\
 To get the next day's price : ```python src/pricing.py```\
-To open the web page : ```python demo/demo.py```
+To prepare the web page : ```python src/pricing.py --web```\
+To open the web page : open ```web/index.html``` in a browser
+
+Step 3 only needs to run once and can be skipped if the existing model is being used. 
 
 For using on a different dataset or for another retailer, the models can be trained on using the steps given below by adding the datasets in the appropriate places. Filtering and Cleaning files may also need to be changed if data is not appropriate. 
 
@@ -161,7 +164,7 @@ Change in sales (percent) if the price had been different:
 Note : Make sure to delete the models folder if it already exists if you wish to change the models settings and start again
 <br>
 The cost model uses actual data to estimate the cost price of the commidity. 
-Similarly, the demand model estimates how much the retailer would sell at a markup based on the demands seen before.\
+Similarly, the demand model estimates how much the retailer would sell at a markup based on the demands seen before.
 
 Thompson sampling then chooses the best option and determines what the selling price should be tomorrow. 
 
